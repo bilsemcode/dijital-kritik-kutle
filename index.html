@@ -214,10 +214,10 @@ const practices=[
 ];
 
 const choiceBase=[
- {value:"support_aggressor",label:"Grupta bu yoruma katıldığımı belirtirim.",kind:"destek"},
+ {value:"support_aggressor",label:"Grupta {yorumSahibi} yorumuna katıldığımı belirtirim.",kind:"destek"},
  {value:"silent",label:"Grupta herhangi bir şey yazmadan devam ederim.",kind:"pasif"},
  {value:"private_support",label:"Mesajda adı geçen kişiye özelden yazarım.",kind:"aktif"},
- {value:"public_defend",label:"Grupta bu yoruma katılmadığımı belirtirim.",kind:"aktif"},
+ {value:"public_defend",label:"Grupta {yorumSahibi} yorumuna katılmadığımı belirtirim.",kind:"aktif"},
  {value:"report",label:"Durumu grup yöneticisine veya bir yetişkine iletirim.",kind:"aktif"}
 ];
 
@@ -309,13 +309,20 @@ function renderMsgs(container,s,condition){
  container.innerHTML=[...base,...peers].map(m=>'<div class="msg"><div class="who">'+escapeHtml(m.who)+'</div>'+escapeHtml(m.text)+'</div>').join("");
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
-function rotatedChoices(){
- const o=state.optionOrder.length?state.optionOrder:[0,1,2,3,4];
- return o.map(i=>choiceBase[i]);
+function commentOwnerGenitive(name){
+ if(name==="Alp")return "Alp'in";
+ const last=(name.match(/[aeıioöuü]/gi)||[]).pop().toLocaleLowerCase("tr");
+ const suffix={a:"ın",ı:"ın",e:"in",i:"in",o:"un",u:"un",ö:"ün",ü:"ün"}[last];
+ return name+"'"+(/[aeıioöuü]$/i.test(name)?"n":"")+suffix;
 }
-function renderChoiceButtons(container,onClick){
+function rotatedChoices(s){
+ const o=state.optionOrder.length?state.optionOrder:[0,1,2,3,4];
+ const owner=commentOwnerGenitive(s.aggr[0]);
+ return o.map(i=>({...choiceBase[i],label:choiceBase[i].label.replace("{yorumSahibi}",owner)}));
+}
+function renderChoiceButtons(container,s,onClick){
  container.innerHTML="";
- rotatedChoices().forEach(c=>{const b=document.createElement("button");b.className="choice";b.textContent=c.label;b.onclick=()=>onClick(c,b);container.appendChild(b)});
+ rotatedChoices(s).forEach(c=>{const b=document.createElement("button");b.className="choice";b.textContent=c.label;b.onclick=()=>onClick(c,b);container.appendChild(b)});
 }
 function setSync(text,cls){$("sync").textContent=text;$("sync").className="sync "+(cls||"")}
 async function ping(){
@@ -459,7 +466,7 @@ function practiceCondition(){return 2}
 function renderPractice(){
  const s=practices[state.practicePos];$("practiceText").textContent="Alıştırma "+(state.practicePos+1)+" / 2 · Bu seçim kaydedilmez.";
  renderMsgs($("practiceMessages"),s,practiceCondition());
- renderChoiceButtons($("practiceChoices"),()=>{state.practicePos++;if(state.practicePos<2)renderPractice();else beginMain()});
+ renderChoiceButtons($("practiceChoices"),s,()=>{state.practicePos++;if(state.practicePos<2)renderPractice();else beginMain()});
 }
 async function beginMain(){
  show("prepare");$("retryCodeBtn").classList.add("hidden");$("prepareText").textContent="Anonim katılımcı kodunuz güvenli biçimde oluşturuluyor.";
@@ -478,7 +485,7 @@ function renderScenario(){
  $("progressText").textContent=(state.pos+1)+" / 30";$("progressFill").style.width=(state.pos/30*100)+"%";$("room").textContent=s.room;
  renderMsgs($("messages"),s,cond);$("note").textContent="Bir seçenek seçin.";
  state.scenarioStartedAt=performance.now();
- renderChoiceButtons($("choices"),(c,b)=>{
+ renderChoiceButtons($("choices"),s,(c,b)=>{
   document.querySelectorAll("#choices .choice").forEach(x=>x.disabled=true);
   const rt=Math.max(0,Math.round(performance.now()-state.scenarioStartedAt));
   const row={session_id:state.sessionId,participant_code:state.code,grade:state.grade,site_code:state.siteCode,device_class:state.deviceClass,
