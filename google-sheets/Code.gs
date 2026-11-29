@@ -71,6 +71,14 @@ function doPost(e){
   lock=LockService.getScriptLock();lock.waitLock(15000);
   const ss=SpreadsheetApp.openById(p.getProperty("DKK_SPREADSHEET_ID"));
   if(req.action==="admin_read")return json(readPage(req,p,ss));
+  if(req.action==="admin_preparation"){
+   if(!authorized(req,p))return json({ok:false,error:"unauthorized"});
+   const archive=SpreadsheetApp.openById("1exjToctwhMLuXe_0XivJ22GjNQ5xzFAoehBMbnVwCUQ").getSheetByName("Hazirlik_TEMSILI");
+   if(!archive||archive.getLastRow()!==65||archive.getLastColumn()!==9)return json({ok:false,error:"invalid_archive"});
+   const rows=archive.getRange(1,1,65,9).getValues();
+   if(rows[1][1]!=="TEMSİLİ HAZIRLIK VERİLERİ")return json({ok:false,error:"invalid_archive"});
+   return json({ok:true,rows,source:"illustrative_preparation"});
+  }
   const test=typeof req.action==="string"&&req.action.startsWith("test_");
   const action=test?req.action.slice(5):req.action;
   const allocations=ss.getSheetByName(test?"TestTahsisler":"Tahsisler"),responses=ss.getSheetByName(test?"TestKararlar":"Kararlar"),meta=ss.getSheetByName(test?"TestOturumlar":"Oturumlar");
