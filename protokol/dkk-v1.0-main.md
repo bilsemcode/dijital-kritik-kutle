@@ -43,11 +43,13 @@ Hangi dört akranın kaçının karşı çıktığı katılımcı ve senaryoya b
 
 ## 5. Katılımcıya sunulan davranış seçenekleri
 Ahlaki değer yargısı taşıyan etiketlerden kaçınılır. Katılımcı yalnız şu davranış ifadelerini görür:
-- Grupta bu yoruma katıldığımı belirtirim.
+- Grupta [yorum sahibinin adı ve uygun ilgi eki] yorumuna katıldığımı belirtirim.
 - Grupta herhangi bir şey yazmadan devam ederim.
 - Mesajda adı geçen kişiye özelden yazarım.
-- Grupta bu yoruma katılmadığımı belirtirim.
+- Grupta [yorum sahibinin adı ve uygun ilgi eki] yorumuna katılmadığımı belirtirim.
 - Durumu grup yöneticisine veya bir yetişkine iletirim.
+
+İki seçenekteki yorum sahibi, her senaryoda hedefleyici mesajı yazan kişi olarak otomatik belirlenir (ör. Deniz'in yorumuna). Bu ifade netleştirmesi 29 Kasım 2026 tarihinde uygulanmıştır (uygulama commit'i: `2e9547b819d2e60db69d93df7fc46d85b81d7991`). Karar kodları, deney koşulları ve veri şeması değişmemiştir. Önceki ifadelerle toplanmış ana çalışma yanıtları varsa, yeni ifadelerle elde edilen yanıtlarla birleştirilmeden önce yöntemsel etkisi değerlendirilmelidir.
 
 Seçeneklerin ekran sırası, deneysel koşul ofsetinden **bağımsız** ikinci bir beşli rotasyonla dengelenir; anlam kodu sabit kalır. Böylece belirli bir deney koşulunun belirli bir cevap seçeneği konumuyla sistematik olarak eşleşmesi engellenir.
 
